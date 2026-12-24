@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>動態場景左右延伸專題 | Colab + Gradio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.2;
+    }
+    .lead {
+      color: var(--muted);
+      margin: 0 0 28px;
+      font-size: 1.05rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .card p, .card li {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    ul {
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+    code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+    .footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">Google Colab · T4 GPU · Gradio</span>
+    <h1>動態場景左右延伸專題</h1>
+    <p class="lead">
+      以 <strong>Gemini 3.5 Flash-Lite</strong> 進行影像理解與英文延伸提示詞推理，再結合
+      <strong>Stable Diffusion Inpainting</strong> 針對左右兩側做自然擴展（Horizontal Outpainting）。
+    </p>
+
+    <section class="grid">
+      <article class="card">
+        <h2>左右延伸設計</h2>
+        <ul>
+          <li>固定高度 <code>512px</code>，上下貼齊不留白（<code>offset_y = 0</code>）</li>
+          <li>僅於左右兩側配置遮罩並做輕微羽化，降低接縫與重複紋理</li>
+          <li>搭配 <code>negative_prompt</code> 抑制偽影</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>模型與容錯契約</h2>
+        <ul>
+          <li>推理：<code>gemini-3.5-flash-lite</code>（Secrets 讀取金鑰）</li>
+          <li>生圖：<code>runwayml/stable-diffusion-inpainting</code></li>
+          <li>免費層遇 <code>429</code> 或例外時保留畫布預覽並附帶錯誤摘要</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>除錯與地雷速查</h2>
+      <ul>
+        <li><code>404 NOT_FOUND</code>：停用舊版文字模型，改用 <code>gemini-3.5-flash-lite</code></li>
+        <li><code>AttributeError: FLIP_TRANSPOSE</code>：移除無效 PIL 轉置行</li>
+        <li>執行過久：切換至 T4 GPU、控制步數（20～25）並開啟 <code>debug=True</code></li>
+      </ul>
+    </section>
+
+    <p class="footer">
+      詳細操作與 Notebook 說明請見同倉庫 <code>README.md</code>；API Key 僅於 Colab Secrets 讀取。
+    </p>
+  </main>
+</body>
+</html>
